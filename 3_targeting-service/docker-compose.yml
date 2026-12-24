@@ -1,0 +1,47 @@
+services:
+  targeting-service:
+    build: .
+    env_file: .env
+    ports:
+      - "8003:8003"
+    networks:
+      - db-rede
+    depends_on:
+      targeting-postgres:
+        condition: service_healthy
+  targeting-adminer:
+    image: adminer:4.8.1
+    restart: unless-stopped
+    ports:
+      - "8083:8080"
+    networks:
+      - db-rede
+    depends_on:
+      targeting-postgres:
+        condition: service_healthy
+  targeting-postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=targeting_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d targeting_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - db-rede
+
+volumes:
+  postgres_data:
+
+networks:
+  db-rede:
+    driver: bridge
