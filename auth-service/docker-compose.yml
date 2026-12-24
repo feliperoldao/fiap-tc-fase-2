@@ -1,0 +1,47 @@
+services:
+  auth-service:
+    build: .
+    env_file: .env
+    ports:
+      - "8001:8001"
+    networks:
+      - db-rede
+    depends_on:
+      auth-postgres:
+        condition: service_healthy
+  auth-adminer:
+    image: adminer:4.8.1
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    networks:
+      - db-rede
+    depends_on:
+      auth-postgres:
+        condition: service_healthy
+  auth-postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=auth_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d auth_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - db-rede
+
+volumes:
+  postgres_data:
+
+networks:
+  db-rede:
+    driver: bridge
