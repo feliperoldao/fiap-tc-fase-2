@@ -9,16 +9,22 @@ Este é o serviço de autenticação do projeto ToggleMaster. Ele é responsáve
 
 ## 🚀 Rodando Localmente
 
-1.  **Clone o repositório** e entre na pasta `auth-service`.
+1.  **Execute via docker compose:**
+    ```bash
+    docker compose up -d --build
+    docker compose down -v
+    ```
 
-2.  **Prepare o Banco de Dados:**
+2.  **Clone o repositório** e entre na pasta `auth-service`.
+
+3.  **Prepare o Banco de Dados:**
     * Crie um banco de dados no seu PostgreSQL (ex: `auth_db`).
     * Execute o script `db/init.sql` para criar a tabela `api_keys`:
         ```bash
         psql -U seu_usuario -d auth_db -f db/init.sql
         ```
 
-3.  **Configure as Variáveis de Ambiente:**
+4.  **Configure as Variáveis de Ambiente:**
     Crie um arquivo chamado `.env` na raiz desta pasta (`auth-service/`) com o seguinte conteúdo:
     ```.env
     # String de conexão do seu banco de dados PostgreSQL
@@ -31,12 +37,12 @@ Este é o serviço de autenticação do projeto ToggleMaster. Ele é responsáve
     MASTER_KEY="admin-secreto-123"
     ```
 
-4.  **Instale as Dependências:**
+5.  **Instale as Dependências:**
     ```bash
     go mod tidy
     ```
 
-5.  **Inicie o Serviço:**
+6.  **Inicie o Serviço:**
     ```bash
     go run .
     ```

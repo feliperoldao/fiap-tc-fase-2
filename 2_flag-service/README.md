@@ -12,16 +12,22 @@ Este é o serviço de CRUD (Create, Read, Update, Delete) do projeto ToggleMaste
 
 ## 🚀 Rodando Localmente
 
-1.  **Clone o repositório** e entre na pasta `flag-service`.
+1.  **Execute via docker compose:**
+    ```bash
+    docker compose up -d --build
+    docker compose down -v
+    ```
 
-2.  **Prepare o Banco de Dados:**
+2.  **Clone o repositório** e entre na pasta `flag-service`.
+
+3.  **Prepare o Banco de Dados:**
     * Crie um banco de dados no seu PostgreSQL (ex: `flags_db`).
     * Execute o script `db/init.sql` para criar a tabela `flags`:
         ```bash
         psql -U seu_usuario -d flags_db -f db/init.sql
         ```
 
-3.  **Configure as Variáveis de Ambiente:**
+4.  **Configure as Variáveis de Ambiente:**
     Crie um arquivo chamado `.env` na raiz desta pasta (`flag-service/`) com o seguinte conteúdo:
     ```.env
     # String de conexão do seu banco de dados PostgreSQL
@@ -34,12 +40,12 @@ Este é o serviço de CRUD (Create, Read, Update, Delete) do projeto ToggleMaste
     AUTH_SERVICE_URL="http://localhost:8001"
     ```
 
-4.  **Instale as Dependências:**
+5.  **Instale as Dependências:**
     ```bash
     pip install -r requirements.txt
     ```
 
-5.  **Inicie o Serviço:**
+6.  **Inicie o Serviço:**
     ```bash
     gunicorn --bind 0.0.0.0:8002 app:app
     ```
