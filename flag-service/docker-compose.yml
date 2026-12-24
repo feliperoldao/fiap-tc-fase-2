@@ -1,0 +1,47 @@
+services:
+  flag-service:
+    build: .
+    env_file: .env
+    ports:
+      - "8002:8002"
+    networks:
+      - db-rede
+    depends_on:
+      flag-postgres:
+        condition: service_healthy
+  flag-adminer:
+    image: adminer:4.8.1
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    networks:
+      - db-rede
+    depends_on:
+      flag-postgres:
+        condition: service_healthy
+  flag-postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=flags_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d flags_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - db-rede
+
+volumes:
+  postgres_data:
+
+networks:
+  db-rede:
+    driver: bridge
